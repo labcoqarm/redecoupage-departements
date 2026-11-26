@@ -1,0 +1,9 @@
+{
+  "name": "redecoupage-departements",
+  "private": true,
+  "description": "Outils de préparation des données (simplification des communes)",
+  "dependencies": {
+    "@etalab/decoupage-administratif": "6.1.0",
+    "mapshaper": "0.8.10"
+  }
+}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redécoupage des départements par le temps de trajet</title>
+<style>
+:root {
+  color-scheme: light;
+  --fond: #eef1f4;
+  --encre: #111;
+  --gris: #555;
+  --ligne: #c8c8c8;
+  --panneau: #fff;
+  --accent: #c2412b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fond); color: var(--encre); font: 13px/1.35 Arial, Helvetica, sans-serif; overflow: hidden; }
+button, input, select, option, output { font-family: Arial, Helvetica, sans-serif; color: var(--encre); background-color: #fff; }
+.panneau, .panneau * { color: var(--encre); }
+.panneau .aide, .panneau h4, .panneau small, #fiche > span { color: var(--gris); }
+#barre { position: absolute; top: 0; left: 0; right: 0; z-index: 5; background: var(--panneau); border-bottom: 1px solid var(--ligne); padding: 7px 12px 6px; }
+#titre { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+#titre h1 { font-size: 16px; margin: 0; }
+#titre span { color: var(--gris); font-size: 12px; }
+#scenarios { display: flex; gap: 4px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+#scenarios b { font-size: 12px; color: var(--gris); font-weight: normal; margin-right: 2px; }
+#groupes { display: flex; gap: 5px; flex-wrap: wrap; }
+.groupe { border: 1px solid var(--ligne); padding: 3px 6px 5px; }
+.groupe > b { display: block; font-size: 11px; color: var(--gris); margin: 0 0 3px; }
+.ligne { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.ligne + .ligne { margin-top: 3px; }
+.ligne i { font-style: normal; color: var(--gris); font-size: 11px; margin: 0 2px; }
+.seg { display: inline-flex; border: 1px solid var(--ligne); }
+.seg button, .bascule, .pastille { border: 0; background: #fff; padding: 3px 7px; font-size: 12px; color: var(--encre); cursor: pointer; white-space: nowrap; }
+.seg button + button { border-left: 1px solid var(--ligne); }
+.bascule, .pastille { border: 1px solid var(--ligne); }
+.seg button.on, .bascule.on, .pastille.on, .panneau .bascule.on { background: var(--encre); color: #fff; border-color: var(--encre); }
+button:hover { background: #eee; }
+.seg button.on:hover, .bascule.on:hover, .pastille.on:hover { background: #333; }
+#carte { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+#carte.glisse { cursor: grabbing; }
+.panneau { position: absolute; z-index: 4; background: var(--panneau); border: 1px solid var(--ligne); }
+#chrono { left: 12px; bottom: 12px; width: min(440px, calc(100% - 24px)); padding: 8px 10px; }
+#chrono .haut { display: flex; align-items: center; gap: 8px; }
+#lecture { width: 30px; height: 30px; border: 1px solid var(--encre); background-color: var(--encre); color: #fff; font-size: 12px; cursor: pointer; flex: none; }
+#temps { flex: 1; accent-color: var(--accent); }
+#etiquette-temps { min-width: 100px; text-align: right; font-weight: bold; }
+#chrono small { display: block; color: var(--gris); margin-top: 3px; font-size: 11px; }
+#bilan { right: 12px; bottom: 12px; width: 270px; padding: 9px 11px; max-height: calc(100% - 230px); overflow-y: auto; }
+#bilan h2, .panneau h3 { font-size: 13px; margin: 0 0 7px; }
+.chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+.chiffres div b { display: block; font-size: 17px; }
+.chiffres div span { color: var(--gris); font-size: 11px; }
+#journal { margin: 7px 0 0; padding: 7px 0 0; border-top: 1px solid var(--ligne); color: var(--gris); font-size: 11px; list-style: none; }
+#nouvelles { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 3px; font-size: 11px; }
+#bilan #nouvelles span { border: 1px solid var(--accent); color: var(--accent); padding: 0 5px; }
+#nouvelles em { font-style: normal; color: var(--gris); }
+#legende { position: absolute; z-index: 4; right: 294px; bottom: 12px; padding: 6px 9px; font-size: 11px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; max-width: calc(100% - 770px); }
+#legende svg { vertical-align: -1px; margin-right: 3px; }
+#bulle { position: absolute; z-index: 6; pointer-events: none; background: #fff; border: 1px solid var(--encre); padding: 6px 8px; font-size: 12px; display: none; max-width: 270px; }
+#bulle b { display: block; font-size: 13px; }
+#bulle span { color: var(--gris); }
+#attente { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 8; background: var(--fond); font-size: 15px; color: var(--gris); }
+#calcul { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: 20px; background: var(--encre); color: #fff; padding: 5px 12px; font-size: 12px; display: none; }
+#apropos, #reglages, #communes { left: 12px; padding: 10px 12px; width: 360px; max-height: calc(100% - 310px); overflow-y: auto; font-size: 12px; display: none; }
+#apropos p { margin: 0 0 6px; }
+.panneau h4 { font-size: 12px; margin: 10px 0 4px; color: var(--gris); }
+.curseur { display: grid; grid-template-columns: 1fr 70px; gap: 0 6px; margin-bottom: 6px; align-items: center; }
+.curseur span { grid-column: 1 / 3; }
+.curseur input { width: 100%; accent-color: var(--encre); }
+.curseur output { font-weight: bold; text-align: right; }
+.curseur small { grid-column: 1 / 3; color: var(--gris); font-size: 10.5px; }
+.aide { color: var(--gris); margin: 0 0 6px; }
+#recherche { width: 100%; padding: 5px; border: 1px solid var(--ligne); font-size: 13px; }
+#resultats button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #eee; background: #fff; padding: 4px; cursor: pointer; }
+#fiche { margin-top: 6px; }
+#fiche > b { display: block; font-size: 13px; }
+#fiche > span { color: var(--gris); display: block; margin-bottom: 4px; }
+#fiche button { display: block; width: 100%; text-align: left; border: 1px solid var(--ligne); background: #fff; padding: 4px 6px; margin-bottom: 3px; cursor: pointer; }
+#fiche .ligne { flex-wrap: nowrap; }
+#fiche .ligne button { width: auto; margin: 0; }
+#fiche select { flex: 1; padding: 3px; }
+.regle { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid #eee; padding: 3px 0; }
+.regle button { border: 1px solid var(--ligne); background: #fff; cursor: pointer; }
+#suggestions { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+@media (max-width: 1100px) { #legende { display: none; } #bilan { width: 220px; } }
+</style>
+</head>
+<body>
+<div id="attente">Chargement des 34 746 communes</div>
+<canvas id="carte"></canvas>
+<header id="barre">
+  <div id="titre">
+    <h1>Redécoupage des départements</h1>
+    <span>Chaque commune rejoint le pôle qu'elle atteint le plus vite par la route</span>
+    <div id="scenarios"><b>Scénarios</b></div>
+  </div>
+  <div id="groupes"></div>
+</header>
+<section id="apropos" class="panneau">
+  <h3>Méthode</h3>
+  <p>Les territoires poussent depuis les pôles sur le graphe des communes voisines, chacun à la vitesse de son poids, et s'arrêtent là où ils se rencontrent. Le coût d'un passage d'une commune à sa voisine vaut la distance entre leurs chefs-lieux (+25 % de détour), multipliée par la pente et l'altitude, plus une pénalité si un grand cours d'eau suit leur limite commune. Une commune à cheval sur le fleuve n'est pas pénalisée. Un pont est supposé là où une commune riveraine dépasse le seuil de population choisi.</p>
+  <p>Avec les autoroutes, des liaisons rapides relient les communes traversées par une voie express. Les canaux sont des voies favorisées : le coût le long d'un canal est réduit et ne subit ni relief ni franchissement.</p>
+  <p>Une nouvelle préfecture naît quand une sous-préfecture est trop loin de toute préfecture et qu'elle dessert mieux au moins une autre sous-préfecture ; avec la population minimale, elle n'est gardée que si son département atteint la population du département le moins peuplé aujourd'hui. La taille maximale est celle du plus grand département actuel. Avec des limites à respecter, chaque zone sans préfecture reçoit un département. Une zone sans préfecture, sous-préfecture ni siège d'EPCI ne peut pas grandir : elle rejoint d'emblée la voisine qui partage avec elle la plus longue limite. Toutes les autres se développent d'abord telles quelles, et l'animation montre cette croissance. La fusion se décide ensuite sur les territoires obtenus : une région naturelle plus petite que la surface minimale rejoint la plus petite de ses voisines, une zone moins peuplée que le seuil (100 000 habitants pour les régions naturelles, la Lozère pour les autres découpages) rejoint la voisine de plus longue limite, puis le calcul reprend. La préfecture d'une zone qui n'en a pas est la sous-préfecture ou le siège d'EPCI le plus accessible pour sa population : le plus petit temps de trajet moyen, pondéré par les habitants, sans sortir de la zone.</p>
+  <p>Données : IGN ADMIN EXPRESS COG CARTO 2026 (communes, populations, préfectures, sièges d'EPCI, régions) ; altitudes minimale et maximale par commune ; cours d'eau et autoroutes Natural Earth ; provinces de 1789 de l'Atlas d'Ancien Régime (t-fressin, CC BY-SA 4.0) ; régions naturelles commune par commune : noms et tracé de la carte de Tarrit, limites déplacées d'après les communes que Wikipédia (CC BY-SA 4.0) situe avec certitude ; régions agricoles de l'INSEE (1946), définies commune par commune, liste de PierreNansot/pra-shapefiles (licence MIT) ; canaux tracés par les villes qu'ils desservent.</p>
+</section>
+<section id="reglages" class="panneau"></section>
+<section id="communes" class="panneau"></section>
+<section id="chrono" class="panneau">
+  <div class="haut">
+    <button id="lecture" title="Lecture">▶</button>
+    <input id="temps" type="range" min="0" max="1000" value="1000">
+    <span id="etiquette-temps"></span>
+  </div>
+  <small>Temps de trajet depuis les pôles. La fin de l'animation applique les nettoyages.</small>
+</section>
+<section id="legende" class="panneau"></section>
+<section id="bilan" class="panneau">
+  <h2>Résultat</h2>
+  <div class="chiffres" id="chiffres"></div>
+  <div id="nouvelles"></div>
+  <ul id="journal"></ul>
+</section>
+<div id="bulle"></div>
+<div id="calcul">Calcul en cours</div>
+<script src="moteur.js"></script>
+<script src="carte.js"></script>
+</body>
+</html>
