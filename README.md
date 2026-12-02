@@ -2,7 +2,7 @@
 
 Carte interactive qui redessine les départements de France métropolitaine (Corse comprise) : chaque commune rejoint le pôle qu'elle atteint le plus vite par la route. Les règles se combinent depuis la barre du haut, et l'animation montre les territoires qui poussent depuis les préfectures.
 
-**Carte en ligne** : activer GitHub Pages sur le dossier `docs/` (Settings, puis Pages, branche `main`, dossier `/docs`).
+**[Ouvrir la carte en ligne](https://labcoqarm.github.io/redecoupage-departements/)**
 
 ![Version finale](docs/img/apercu.png)
 
