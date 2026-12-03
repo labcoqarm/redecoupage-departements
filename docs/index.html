@@ -20,12 +20,14 @@ button, input, select, option, output { font-family: Arial, Helvetica, sans-seri
 .panneau, .panneau * { color: var(--encre); }
 .panneau .aide, .panneau h4, .panneau small, #fiche > span { color: var(--gris); }
 #barre { position: absolute; top: 0; left: 0; right: 0; z-index: 5; background: var(--panneau); border-bottom: 1px solid var(--ligne); padding: 7px 12px 6px; }
-#titre { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+#titre { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+body.parametres #titre { margin-bottom: 6px; }
 #titre h1 { font-size: 16px; margin: 0; }
 #titre span { color: var(--gris); font-size: 12px; }
 #scenarios { display: flex; gap: 4px; margin-left: auto; align-items: center; flex-wrap: wrap; }
 #scenarios b { font-size: 12px; color: var(--gris); font-weight: normal; margin-right: 2px; }
-#groupes { display: flex; gap: 5px; flex-wrap: wrap; }
+#groupes { display: none; gap: 5px; flex-wrap: wrap; }
+body.parametres #groupes { display: flex; }
 .groupe { border: 1px solid var(--ligne); padding: 3px 6px 5px; }
 .groupe > b { display: block; font-size: 11px; color: var(--gris); margin: 0 0 3px; }
 .ligne { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }

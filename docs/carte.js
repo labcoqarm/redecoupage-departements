@@ -1,8 +1,9 @@
 // Affichage de la carte, barre de paramètres et animation de la croissance
 "use strict";
 
-const PALETTE = ["#e2b48a", "#a8c4a2", "#9fb8d2", "#d6a8b2", "#bfb2d6", "#dccb83", "#93c2bc", "#cfa892", "#b3bd82"];
-const LIBRE = "#e6e0d4";
+// six teintes sourdes de même clarté, comme sur les cartes administratives imprimées : la coloration garantit que deux voisins diffèrent
+const PALETTE = ["#e8d9b0", "#c9dcc0", "#c6d7e6", "#ecc9bd", "#dccfe3", "#d9d3bf"];
+const LIBRE = "#fbfaf6"; // communes pas encore atteintes : presque blanc, distinct des six teintes
 const DUREE_ANIM = 7000;
 
 const DEPART = {
@@ -357,8 +358,11 @@ function remplir(complet) {
         cctx.fill(chemins[i]);
         cctx.globalAlpha = l >= 0 ? 0.5 : 0;
       }
-      cctx.fillStyle = l >= 0 ? couleurLabel[l] : LIBRE;
+      cctx.fillStyle = cctx.strokeStyle = l >= 0 ? couleurLabel[l] : LIBRE;
       cctx.fill(chemins[i]);
+      // un trait de la même couleur bouche les fentes claires entre communes voisines (grain dû à l'anticrénelage)
+      cctx.lineWidth = 0.8 / vue.s;
+      cctx.stroke(chemins[i]);
     }
     cctx.globalAlpha = 1;
     rempliJusqua = fin ? Infinity : tAnim;
@@ -376,8 +380,10 @@ function remplir(complet) {
       cctx.fill(chemins[i]);
       cctx.globalAlpha = 0.5;
     }
-    cctx.fillStyle = couleurLabel[R.croissance[i]];
+    cctx.fillStyle = cctx.strokeStyle = couleurLabel[R.croissance[i]];
     cctx.fill(chemins[i]);
+    cctx.lineWidth = 0.8 / vue.s;
+    cctx.stroke(chemins[i]);
     cctx.globalAlpha = 1;
   }
   rempliJusqua = tAnim;
@@ -678,6 +684,17 @@ function construireBarre() {
     };
     sc.appendChild(b);
   });
+  // les paramètres détaillés sont repliés par défaut : on part des scénarios, la carte garde la place
+  const bp = document.createElement("button");
+  bp.className = "pastille";
+  bp.id = "voir-parametres";
+  bp.textContent = "Paramètres";
+  bp.onclick = () => {
+    const ouvert = document.body.classList.toggle("parametres");
+    bp.classList.toggle("on", ouvert);
+    window.dispatchEvent(new Event("resize"));
+  };
+  sc.appendChild(bp);
   for (const [nom, id] of [["Réglages fins", "reglages"], ["Communes", "communes"], ["Méthode", "apropos"]]) {
     const b = document.createElement("button");
     b.className = "pastille";
