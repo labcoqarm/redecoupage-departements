@@ -787,8 +787,13 @@ class Moteur {
       }
       if (!reste) break;
     }
-    for (let i = 0; i < this.n; i++) if (lab[i] < 0) lab[i] = this.dep[i];
+    let isolees = 0;
+    for (let i = 0; i < this.n; i++) if (lab[i] < 0) {
+      lab[i] = this.dep[i];
+      isolees++;
+    }
     if (orphelines) journal.push(`${orphelines} communes hors d'atteinte rattachées à leurs voisines`);
+    if (isolees) journal.push(`${isolees} communes sans voisine rattachable laissées dans leur département actuel`);
     const ancres = poles.filter((o) => o.type === "pref" || o.type === "nouvelle").map((o) => [o.label, o.noeud]);
     const proteges = new Set(poles.filter((o) => o.type !== "siege").map((o) => o.noeud));
     if (p.connexite) journal.push(`Connexité : ${this.connexite(lab, ancres, p)} communes rattachées au voisin`);

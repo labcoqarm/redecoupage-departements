@@ -1,4 +1,4 @@
-﻿# Redécoupage des départements par le temps de trajet
+# Redécoupage des départements par le temps de trajet
 
 Carte interactive qui redessine les départements de France métropolitaine (Corse comprise) : chaque commune rejoint le pôle qu'elle atteint le plus vite par la route. Les règles se combinent depuis la barre du haut, et l'animation montre les territoires qui poussent depuis les préfectures.
 
@@ -40,7 +40,7 @@ Le calcul tourne dans le navigateur, sur le graphe des 34 746 communes (deux com
 - Le relief vient des altitudes minimale et maximale de chaque commune, pas d'un MNT.
 - Seuls les grands cours d'eau de Natural Earth sont pris en compte (Loire, Rhône, Seine, Garonne, Dordogne et quelques autres) ; l'Isère, l'Oise ou l'Hérault manquent.
 - Les canaux sont tracés par les villes qu'ils desservent, pas par leur tracé réel.
-- Les régions naturelles (404) sont attribuées commune par commune : les communes que Wikipédia situe avec certitude (listes, liens, phrases explicites) servent de repères, le tracé de Tarrit complète, et les limites se déplacent par le vote des communes voisines (un grand cours d'eau compte peu dans ce vote). Chaque morceau d'un seul tenant est une zone.
+- Les régions naturelles (404 noms, qui forment 439 zones d'un seul tenant) sont attribuées commune par commune : les communes que Wikipédia situe avec certitude (listes, liens, phrases explicites) servent de repères, le tracé de Tarrit complète, et les limites se déplacent par le vote des communes voisines (un grand cours d'eau compte peu dans ce vote). Chaque morceau d'un seul tenant est une zone.
 - Les régions agricoles sont les 431 régions agricoles de l'INSEE (1946), définies commune par commune ; une région agricole regroupe ses petites régions de part et d'autre des limites départementales.
 - Certaines régions agricoles sont en plusieurs morceaux : les morceaux de moins de 20 communes rejoignent la zone qui les entoure.
 - Avec des limites à respecter, une zone sans préfecture reçoit un département, dont la préfecture est la sous-préfecture ou le siège d'EPCI au plus petit temps de trajet moyen pondéré par la population de la zone. Une zone qui n'en contient aucun rejoint d'emblée sa voisine de plus longue limite.

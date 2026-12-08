@@ -1,7 +1,7 @@
 // Affichage de la carte, barre de paramètres et animation de la croissance
 "use strict";
 
-// six teintes sourdes de même clarté, comme sur les cartes administratives imprimées : la coloration garantit que deux voisins diffèrent
+// six teintes sourdes de même clarté, comme sur les cartes administratives imprimées
 const PALETTE = ["#e8d9b0", "#c9dcc0", "#c6d7e6", "#ecc9bd", "#dccfe3", "#d9d3bf"];
 const LIBRE = "#fbfaf6"; // communes pas encore atteintes : presque blanc, distinct des six teintes
 const DUREE_ANIM = 7000;
@@ -317,7 +317,7 @@ function versMonde(px, py) {
 // Rendu
 // ---------------------------------------------------------------------------
 function colorier() {
-  // Coloration gloutonne : deux départements voisins n'ont jamais la même couleur
+  // Coloration gloutonne : chaque département prend la première teinte qu'aucun voisin n'a encore, s'il en reste une
   const nb = R.nbLabels;
   const voisins = Array.from({ length: nb }, () => new Set());
   for (let k = 0; k < arcs.length; k++) {
@@ -966,7 +966,7 @@ ecran.addEventListener("dblclick", () => {
 // Pendant un zoom ou un déplacement, on redessine sans les remplissages coûteux, puis tout à l'arrêt
 function apercu() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#f4f0e8";
+  ctx.fillStyle = "#eef1f4";
   ctx.fillRect(0, 0, ecran.width, ecran.height);
   transformer(ctx);
   ctx.strokeStyle = "#2f2a25";
@@ -1030,4 +1030,7 @@ document.getElementById("temps").oninput = (e) => {
   peindre(false);
 };
 
-charger();
+charger().catch((e) => {
+  document.getElementById("attente").textContent = "Impossible de charger les données : " + e.message;
+  throw e;
+});
